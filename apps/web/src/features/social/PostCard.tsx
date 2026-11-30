@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
+import { ReportButton } from '../../components/ReportButton'
 import { Avatar } from '../../components/ui/Avatar'
 import { timeAgo } from '../../lib/time'
 import { Caption } from './Caption'
@@ -90,6 +91,7 @@ export function PostCard({ post, priority = false }: { post: Post; priority?: bo
             {post.author.city}
           </p>
         </div>
+        {!post.mine && <ReportButton type="POST" id={post.id} className="text-muted" />}
         {post.mine && (
           <details className="relative">
             <summary

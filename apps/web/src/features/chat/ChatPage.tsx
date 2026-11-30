@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCheck, EllipsisVertical, SendHorizontal } from 'lucide-
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
+import { ReportButton } from '../../components/ReportButton'
 import { Avatar } from '../../components/ui/Avatar'
 import { EmptyState, ErrorState, LoadingState, Spinner } from '../../components/ui/States'
 import { api, errorMessage } from '../../lib/api'
@@ -182,6 +183,9 @@ function Conversation({ matchId, title, owner, photo }: ConversationProps) {
                     )}
                   </p>
                 </div>
+                {!mine && (
+                  <ReportButton type="MESSAGE" id={message.id} className="self-center text-muted" />
+                )}
               </li>
             )
           })}

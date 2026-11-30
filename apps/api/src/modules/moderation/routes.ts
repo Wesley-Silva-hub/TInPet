@@ -35,6 +35,15 @@ export const moderationRoutes: FastifyPluginAsyncZod = async (app) => {
   )
 
   app.post(
+    '/reports/:id/remove-content',
+    { schema: { ...base, params: idParamsSchema, response: { 204: z.null() } } },
+    async (request, reply) => {
+      await service.removeContent(request.auth, request.params.id)
+      return reply.status(204).send(null)
+    },
+  )
+
+  app.post(
     '/users/:id/suspend',
     { schema: { ...base, params: idParamsSchema, response: { 204: z.null() } } },
     async (request, reply) => {

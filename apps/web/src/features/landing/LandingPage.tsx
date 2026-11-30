@@ -242,7 +242,13 @@ export function LandingPage() {
           <p className="flex items-center gap-2">
             <LogoMark className="size-6 text-ink" /> Projeto open source (MIT) ·{' '}
             <Link to="/termos" className="underline">
-              Termos e privacidade
+              Termos
+            </Link>
+            <Link to="/privacidade" className="underline">
+              Privacidade
+            </Link>
+            <Link to="/seguranca-infantil" className="underline">
+              Segurança infantil
             </Link>
           </p>
           <p>Fotos de banco de imagens livres (CC0); perfis de exemplo são fictícios.</p>

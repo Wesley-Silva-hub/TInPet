@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { paginationQuerySchema } from './common'
-import { reportReasons } from './matching'
+import { reportContentTypeSchema, reportReasons } from './matching'
 
 export const reportStatuses = ['open', 'resolved'] as const
 
@@ -20,6 +20,14 @@ export const moderationReportSchema = z.object({
   id: z.uuid(),
   reason: z.enum(reportReasons),
   details: z.string(),
+  /** Nulo quando a denúncia é da pessoa, não de um conteúdo. */
+  content: z
+    .object({
+      type: reportContentTypeSchema,
+      excerpt: z.string(),
+      imageUrl: z.string().nullable(),
+    })
+    .nullable(),
   createdAt: z.string(),
   resolvedAt: z.string().nullable(),
   /** Nulo quando quem denunciou já excluiu a conta. */

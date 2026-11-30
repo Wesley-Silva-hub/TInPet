@@ -3,6 +3,7 @@ import { type StoreReviews, storeReviewInputSchema } from '@tinpet/shared'
 import { Star, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { ReportButton } from '../../components/ReportButton'
 import { Avatar } from '../../components/ui/Avatar'
 import { Button } from '../../components/ui/Button'
 import { ErrorState, LoadingState } from '../../components/ui/States'
@@ -188,6 +189,7 @@ export function StoreReviewsSection({ storeId }: { storeId: string }) {
                 </p>
                 {review.comment && <p className="mt-1 whitespace-pre-line">{review.comment}</p>}
               </div>
+              <ReportButton type="REVIEW" id={review.id} className="self-start text-muted" />
             </li>
           ))}
         </ul>

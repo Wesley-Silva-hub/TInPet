@@ -1,6 +1,7 @@
 import type { StoryGroup } from '@tinpet/shared'
 import { ChevronLeft, ChevronRight, Eye, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { ReportButton } from '../../components/ReportButton'
 import { Avatar } from '../../components/ui/Avatar'
 import { timeAgo } from '../../lib/time'
 import { useDeleteStory, useMarkStoryViewed } from './queries'
@@ -122,6 +123,14 @@ export function StoryViewer({ groups, startGroup, onClose }: StoryViewerProps) {
               </p>
               <p className="text-xs opacity-80">{timeAgo(story.createdAt)}</p>
             </div>
+            {!group.isMine && (
+              <ReportButton
+                type="STORY"
+                id={story.id}
+                className="hover:bg-white/15"
+                onOpenChange={setPaused}
+              />
+            )}
             {group.isMine && (
               <button
                 type="button"

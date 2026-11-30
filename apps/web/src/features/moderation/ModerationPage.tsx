@@ -2,10 +2,11 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import {
   type ModerationReport,
   type Page,
+  reportContentLabels,
   reportReasonLabels,
   type reportStatuses,
 } from '@tinpet/shared'
-import { Ban, CheckCheck, RotateCcw, ShieldCheck } from 'lucide-react'
+import { Ban, CheckCheck, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Avatar } from '../../components/ui/Avatar'
@@ -85,6 +86,23 @@ function ReportCard({ report }: { report: ModerationReport }) {
       <div className="rounded-2xl bg-surface-2 p-3 text-sm">
         <p className="font-semibold">{reportReasonLabels[report.reason]}</p>
         {report.details && <p className="mt-1 whitespace-pre-line text-muted">{report.details}</p>}
+        {report.content && (
+          <figure className="mt-2 rounded-xl border border-line bg-surface p-3">
+            <figcaption className="text-xs font-bold">
+              {reportContentLabels[report.content.type]}
+            </figcaption>
+            {report.content.imageUrl && (
+              <img
+                src={report.content.imageUrl}
+                alt="Conteúdo denunciado"
+                className="mt-2 max-h-60 rounded-xl object-contain"
+              />
+            )}
+            <p className="mt-1 break-words whitespace-pre-line">
+              {report.content.excerpt || 'Sem texto'}
+            </p>
+          </figure>
+        )}
         <p className="mt-2 text-xs text-muted">
           Denunciado por {report.reporter?.name ?? 'conta excluída'}
         </p>
@@ -103,6 +121,22 @@ function ReportCard({ report }: { report: ModerationReport }) {
             }
           >
             <CheckCheck className="size-4" aria-hidden /> Resolver sem punição
+          </Button>
+        )}
+        {report.content && !report.resolvedAt && (
+          <Button
+            variant="danger"
+            disabled={action.isPending}
+            onClick={() => {
+              if (window.confirm('Apagar este conteúdo do TinPet?'))
+                action.mutate({
+                  path: `/admin/reports/${report.id}/remove-content`,
+                  method: 'POST',
+                  done: 'Conteúdo apagado e denúncias encerradas',
+                })
+            }}
+          >
+            <Trash2 className="size-4" aria-hidden /> Apagar conteúdo
           </Button>
         )}
         {reported.suspended ? (

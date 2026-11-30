@@ -72,6 +72,11 @@ export function createModerationService({ db, storage }: AppDeps) {
           id: row.id,
           reason: row.reason,
           details: row.details,
+          content: row.contentType && {
+            type: row.contentType,
+            excerpt: row.contentExcerpt,
+            imageUrl: avatarUrl(row.contentImageKey),
+          },
           createdAt: row.createdAt.toISOString(),
           resolvedAt: row.resolvedAt?.toISOString() ?? null,
           reporter: row.reporter && {
@@ -103,6 +108,33 @@ export function createModerationService({ db, storage }: AppDeps) {
       if (count === 0 && !(await db.report.count({ where: { id: reportId } }))) {
         throw notFound('Denúncia')
       }
+    },
+
+    /** Apaga o conteúdo denunciado e encerra as denúncias abertas sobre ele. */
+    async removeContent(admin: AuthUser, reportId: string) {
+      requireRole(admin, 'ADMIN')
+      const report = await db.report.findUnique({ where: { id: reportId } })
+      if (!report) throw notFound('Denúncia')
+      const { contentType, contentId: id } = report
+      if (!contentType || !id) {
+        throw badRequest('NO_CONTENT', 'Esta denúncia é de uma pessoa, não de um conteúdo')
+      }
+      // deleteMany: se o autor já apagou, só encerra a denúncia
+      const where = { where: { id } }
+      const remove = {
+        POST: () => db.post.deleteMany(where),
+        COMMENT: () => db.postComment.deleteMany(where),
+        STORY: () => db.story.deleteMany(where),
+        EVENT: () => db.petEvent.deleteMany(where),
+        REVIEW: () => db.storeReview.deleteMany(where),
+        MESSAGE: () => db.message.deleteMany(where),
+      }
+      await remove[contentType]()
+      if (report.contentImageKey) await storage.delete([report.contentImageKey])
+      await db.report.updateMany({
+        where: { contentType, contentId: id, resolvedAt: null },
+        data: { resolvedAt: new Date() },
+      })
     },
 
     /** Suspende: derruba todas as sessões e encerra as denúncias abertas contra a conta. */

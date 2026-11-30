@@ -1,6 +1,6 @@
 import { Download, LogOut, MonitorSmartphone, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
@@ -129,6 +129,15 @@ export function SettingsPage() {
           <Trash2 className="size-4" aria-hidden /> Excluir minha conta
         </Button>
       </section>
+
+      <nav
+        aria-label="Documentos"
+        className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted [&_a]:underline"
+      >
+        <Link to="/termos">Termos de uso</Link>
+        <Link to="/privacidade">Privacidade</Link>
+        <Link to="/seguranca-infantil">Segurança infantil</Link>
+      </nav>
     </div>
   )
 }

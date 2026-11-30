@@ -217,3 +217,55 @@ describe('conta suspensa some do app', () => {
     expect(await visible()).toEqual({ feed: 0, posts: 0, profile: 404, pet: 404, store: 404 })
   })
 })
+
+describe('denúncia de conteúdo', () => {
+  const reportContent = (token: string, type: string, id: string) =>
+    ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/reports',
+      headers: auth(token),
+      payload: { type, id, reason: 'OFFENSIVE', details: 'Veja isto' },
+    })
+
+  it('guarda cópia do conteúdo e a moderação apaga o original', async () => {
+    const admin = await registerAdmin(ctx.app)
+    const author = await registerOwner(ctx.app)
+    const reader = await registerOwner(ctx.app)
+    const post = await db.post.create({
+      data: { authorId: author.user.id, imageKey: 'posts/x.webp', caption: 'texto ofensivo' },
+    })
+    expect((await reportContent(author.token, 'POST', post.id)).statusCode).toBe(400)
+    expect((await reportContent(reader.token, 'POST', post.id)).statusCode).toBe(204)
+    // Repetir não duplica
+    expect((await reportContent(reader.token, 'POST', post.id)).statusCode).toBe(204)
+
+    const [item, ...rest] = (await listReports(admin.token)).json<Page<ModerationReport>>().items
+    expect(rest).toHaveLength(0)
+    expect(item?.content).toMatchObject({ type: 'POST', excerpt: 'texto ofensivo' })
+
+    const remove = (token: string) =>
+      ctx.app.inject({
+        method: 'POST',
+        url: `/api/v1/admin/reports/${item?.id}/remove-content`,
+        headers: auth(token),
+      })
+    expect((await remove(reader.token)).statusCode).toBe(403)
+    expect((await remove(admin.token)).statusCode).toBe(204)
+    expect(await db.post.count()).toBe(0)
+    expect((await listReports(admin.token)).json<Page<ModerationReport>>().items).toHaveLength(0)
+  })
+
+  it('mensagem só pode ser denunciada por quem está na conversa', async () => {
+    const ana = await registerOwner(ctx.app)
+    const bia = await registerOwner(ctx.app)
+    const stranger = await registerOwner(ctx.app)
+    const pets = await Promise.all([createPet(ctx.app, ana.token), createPet(ctx.app, bia.token)])
+    const [petAId, petBId] = pets.map((pet) => pet.id).sort() as [string, string]
+    const match = await db.match.create({ data: { petAId, petBId } })
+    const message = await db.message.create({
+      data: { matchId: match.id, senderId: ana.user.id, content: 'mensagem ruim' },
+    })
+    expect((await reportContent(stranger.token, 'MESSAGE', message.id)).statusCode).toBe(404)
+    expect((await reportContent(bia.token, 'MESSAGE', message.id)).statusCode).toBe(204)
+  })
+})

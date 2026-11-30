@@ -141,8 +141,12 @@ export function RegisterPage() {
             />
             <span>
               Li e aceito os{' '}
-              <Link to="/termos" className="font-semibold underline">
-                termos de uso e a política de privacidade
+              <Link to="/termos" target="_blank" className="font-semibold underline">
+                termos de uso
+              </Link>{' '}
+              e a{' '}
+              <Link to="/privacidade" target="_blank" className="font-semibold underline">
+                política de privacidade
               </Link>
               .
             </span>

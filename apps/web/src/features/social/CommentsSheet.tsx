@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
+import { ReportButton } from '../../components/ReportButton'
 import { Avatar } from '../../components/ui/Avatar'
 import { LoadingState, Spinner } from '../../components/ui/States'
 import { timeAgo } from '../../lib/time'
@@ -110,6 +111,13 @@ export function CommentsSheet({ post, open, onClose }: CommentsSheetProps) {
                           {timeAgo(comment.createdAt)}
                         </time>
                       </div>
+                      {!comment.mine && (
+                        <ReportButton
+                          type="COMMENT"
+                          id={comment.id}
+                          className="self-start text-muted"
+                        />
+                      )}
                       {(comment.mine || post.mine) && (
                         <button
                           type="button"

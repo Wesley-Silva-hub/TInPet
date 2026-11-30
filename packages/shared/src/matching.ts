@@ -50,18 +50,52 @@ export type MatchSummary = z.infer<typeof matchSummarySchema>
 export const swipeResultSchema = z.object({ match: matchSummarySchema.nullable() })
 export type SwipeResult = z.infer<typeof swipeResultSchema>
 
-export const reportReasons = ['SPAM', 'OFFENSIVE', 'FAKE_PROFILE', 'ANIMAL_ABUSE', 'OTHER'] as const
+export const reportReasons = [
+  'SPAM',
+  'OFFENSIVE',
+  'FAKE_PROFILE',
+  'ANIMAL_ABUSE',
+  'CHILD_SAFETY',
+  'OTHER',
+] as const
 export const reportInputSchema = z.object({
   reason: z.enum(reportReasons),
   details: z.string().trim().max(1000).default(''),
 })
 export type ReportInput = z.input<typeof reportInputSchema>
 
+export const reportContentTypes = [
+  'POST',
+  'COMMENT',
+  'STORY',
+  'EVENT',
+  'REVIEW',
+  'MESSAGE',
+] as const
+export const reportContentTypeSchema = z.enum(reportContentTypes)
+export type ReportContentType = z.infer<typeof reportContentTypeSchema>
+
+export const reportContentLabels: Record<ReportContentType, string> = {
+  POST: 'Publicação',
+  COMMENT: 'Comentário',
+  STORY: 'Story',
+  EVENT: 'Evento',
+  REVIEW: 'Avaliação de loja',
+  MESSAGE: 'Mensagem do chat',
+}
+
+/** Denúncia de um conteúdo específico (a de pessoa usa /users/:id/report). */
+export const contentReportInputSchema = reportInputSchema.extend({
+  type: reportContentTypeSchema,
+  id: z.uuid(),
+})
+
 export const reportReasonLabels: Record<(typeof reportReasons)[number], string> = {
   SPAM: 'Spam ou propaganda',
   OFFENSIVE: 'Conteúdo ofensivo',
   FAKE_PROFILE: 'Perfil falso',
   ANIMAL_ABUSE: 'Maus-tratos a animais',
+  CHILD_SAFETY: 'Risco a criança ou adolescente',
   OTHER: 'Outro motivo',
 }
 

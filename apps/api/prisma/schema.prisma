@@ -143,7 +143,18 @@ enum ReportReason {
   OFFENSIVE
   FAKE_PROFILE
   ANIMAL_ABUSE
+  CHILD_SAFETY
   OTHER
+}
+
+/// Conteúdo denunciado (nulo na denúncia = a pessoa, não um conteúdo).
+enum ReportContentType {
+  POST
+  COMMENT
+  STORY
+  EVENT
+  REVIEW
+  MESSAGE
 }
 
 model User {
@@ -408,15 +419,20 @@ model Block {
 
 /// Denúncias ficam para moderação mesmo se o denunciante excluir a conta.
 model Report {
-  id         String       @id @default(uuid()) @db.Uuid
-  reporterId String?      @map("reporter_id") @db.Uuid
-  reportedId String       @map("reported_id") @db.Uuid
-  reason     ReportReason
-  details    String       @default("") @db.VarChar(1000)
-  createdAt  DateTime     @default(now()) @map("created_at")
-  resolvedAt DateTime?    @map("resolved_at")
-  reporter   User?        @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
-  reported   User         @relation("Reported", fields: [reportedId], references: [id], onDelete: Cascade)
+  id              String             @id @default(uuid()) @db.Uuid
+  reporterId      String?            @map("reporter_id") @db.Uuid
+  reportedId      String             @map("reported_id") @db.Uuid
+  reason          ReportReason
+  details         String             @default("") @db.VarChar(1000)
+  contentType     ReportContentType? @map("content_type")
+  contentId       String?            @map("content_id") @db.Uuid
+  /// Cópia do texto: a moderação avalia mesmo que o autor apague o original
+  contentExcerpt  String             @default("") @map("content_excerpt") @db.VarChar(500)
+  contentImageKey String?            @map("content_image_key")
+  createdAt       DateTime           @default(now()) @map("created_at")
+  resolvedAt      DateTime?          @map("resolved_at")
+  reporter        User?              @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  reported        User               @relation("Reported", fields: [reportedId], references: [id], onDelete: Cascade)
 
   @@index([reporterId])
   @@index([reportedId])

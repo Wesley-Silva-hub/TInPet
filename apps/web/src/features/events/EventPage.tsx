@@ -2,6 +2,7 @@ import { eventKindLabels, speciesLabels } from '@tinpet/shared'
 import { ArrowLeft, CalendarX, Check, Clock, MapPin, Share2, Users } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
+import { ReportButton } from '../../components/ReportButton'
 import { Avatar } from '../../components/ui/Avatar'
 import { Button } from '../../components/ui/Button'
 import { ErrorState, LoadingState } from '../../components/ui/States'
@@ -105,6 +106,7 @@ export function EventPage() {
         <Button variant="secondary" onClick={share}>
           <Share2 className="size-4" aria-hidden /> Convidar
         </Button>
+        {!item.isMine && <ReportButton type="EVENT" id={item.id} className="text-muted" />}
         {item.isMine && !item.cancelled && !finished && (
           <Button variant="ghost" loading={action.isPending} onClick={cancel}>
             <CalendarX className="size-4" aria-hidden /> Cancelar evento

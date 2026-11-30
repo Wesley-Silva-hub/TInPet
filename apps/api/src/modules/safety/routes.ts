@@ -1,4 +1,4 @@
-import { idParamsSchema, reportInputSchema } from '@tinpet/shared'
+import { contentReportInputSchema, idParamsSchema, reportInputSchema } from '@tinpet/shared'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { z } from 'zod'
 import { createSafetyService } from './service'
@@ -22,6 +22,23 @@ export const safetyRoutes: FastifyPluginAsyncZod = async (app) => {
     { schema: { ...base, response: { 204: z.null() } } },
     async (request, reply) => {
       await service.unblock(request.auth, request.params.id)
+      return reply.status(204).send(null)
+    },
+  )
+
+  app.post(
+    '/reports',
+    {
+      config: { rateLimit: { max: 20, timeWindow: '1 hour' } },
+      schema: {
+        tags: base.tags,
+        security: base.security,
+        body: contentReportInputSchema,
+        response: { 204: z.null() },
+      },
+    },
+    async (request, reply) => {
+      await service.reportContent(request.auth, request.body)
       return reply.status(204).send(null)
     },
   )

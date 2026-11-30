@@ -41,7 +41,22 @@ export const router = createBrowserRouter([
           },
         ],
       },
-      { path: '/termos', lazy: page(() => import('../features/landing/TermsPage'), 'TermsPage') },
+      {
+        path: '/termos',
+        lazy: page(() => import('../features/landing/LegalPages'), 'TermsPage'),
+      },
+      {
+        path: '/privacidade',
+        lazy: page(() => import('../features/landing/LegalPages'), 'PrivacyPage'),
+      },
+      {
+        path: '/seguranca-infantil',
+        lazy: page(() => import('../features/landing/LegalPages'), 'ChildSafetyPage'),
+      },
+      {
+        path: '/excluir-conta',
+        lazy: page(() => import('../features/landing/LegalPages'), 'DeleteAccountPage'),
+      },
       {
         path: '/esqueci-senha',
         lazy: page(() => import('../features/auth/ForgotPasswordPage'), 'ForgotPasswordPage'),
