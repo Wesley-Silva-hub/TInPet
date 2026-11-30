@@ -14,13 +14,20 @@ export function LogoMark({ className = 'size-9' }: { className?: string }) {
   )
 }
 
-export function Logo({ className = '' }: { className?: string }) {
+/** `compact` esconde o nome em telas estreitas (o cabeçalho do app tem 5 ícones). */
+export function Logo({
+  className = '',
+  compact = false,
+}: {
+  className?: string
+  compact?: boolean
+}) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 font-display text-2xl font-extrabold tracking-tight ${className}`}
     >
       <LogoMark className="size-9 text-ink" />
-      tinpet
+      <span className={compact ? 'max-[420px]:hidden' : undefined}>tinpet</span>
     </span>
   )
 }

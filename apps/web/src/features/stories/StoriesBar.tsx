@@ -124,6 +124,7 @@ export function StoriesBar() {
                   type="button"
                   onClick={() => setOpen(groups.indexOf(mine))}
                   aria-label="Ver seu story"
+                  className="block"
                 >
                   <Ring group={mine}>
                     <Avatar src={me.avatarUrl} name={me.name} className="size-16" />

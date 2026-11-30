@@ -129,7 +129,7 @@ export function AppLayout() {
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link to="/" aria-label="TinPet, início">
-            <Logo />
+            <Logo compact={isOwner} />
           </Link>
           <nav aria-label="Principal" className="hidden gap-1 lg:flex">
             {desktopNav.map(({ to, label, icon: Icon }) => (
