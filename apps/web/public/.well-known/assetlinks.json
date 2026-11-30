@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.tinpet.app",
+      "sha256_cert_fingerprints": [
+        "20:F6:EE:3B:21:41:C0:E1:A2:02:65:26:85:9F:31:DB:89:19:6B:EF:F2:5F:CB:FA:08:C9:A7:74:61:FF:EE:1A"
+      ]
+    }
+  }
+]

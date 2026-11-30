@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+def host = providers.gradleProperty('tinpetHost').get()
+def keystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+
+android {
+    namespace 'br.com.tinpet.app'
+    compileSdk 36
+
+    defaultConfig {
+        // Definitivo: a Play não deixa mudar depois do primeiro envio
+        applicationId 'br.com.tinpet.app'
+        minSdk 23
+        targetSdk 36
+        versionCode providers.gradleProperty('tinpetVersionCode').get().toInteger()
+        versionName providers.gradleProperty('tinpetVersionName').get()
+        manifestPlaceholders = [hostName: host]
+        resValue 'string', 'host_url', "https://${host}/inicio"
+        resValue 'string', 'asset_statements', """[{ \\"relation\\": [\\"delegate_permission/common.handle_all_urls\\"], \\"target\\": { \\"namespace\\": \\"web\\", \\"site\\": \\"https://${host}\\" } }]"""
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storeType 'pkcs12'
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias 'tinpet'
+                keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            // Sem a chave, o pacote sai sem assinatura (só para conferir o build)
+            if (keystorePath) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+}
